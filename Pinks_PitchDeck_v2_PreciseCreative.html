@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precise Creative × Pink's Window Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --coral:   #ea6752;
+  --black:   #000000;
+  --sky:     #58c9ea;
+  --ice:     #cfecf7;
+  --white:   #ffffff;
+  --offwhite:#f8f9fb;
+  --mist:    #eef7fc;
+  --ink:     #111111;
+  --mid:     #666666;
+  --light:   #999999;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--offwhite);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+}
+
+/* DECK */
+#deck { width:100vw; height:100vh; position:relative; overflow:hidden; }
+
+/* SLIDES */
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.slide.active { opacity:1; pointer-events:all; }
+
+/* LAYOUT */
+.slide-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 56px 80px;
+  position: relative;
+  z-index: 2;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: start;
+}
+.split-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* SCROLLABLE */
+.scrollable {
+  overflow-y: auto;
+  max-height: calc(100vh - 120px);
+  padding: 56px 80px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ice) transparent;
+}
+
+/* TYPOGRAPHY */
+.eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--coral);
+  margin-bottom: 14px;
+}
+h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(60px, 8vw, 110px);
+  line-height: 0.93;
+  letter-spacing: 0.01em;
+  color: var(--black);
+}
+h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(38px, 4.5vw, 62px);
+  line-height: 0.97;
+  letter-spacing: 0.01em;
+  color: var(--black);
+}
+h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(18px, 2vw, 26px);
+  letter-spacing: 0.03em;
+  color: var(--black);
+  margin-bottom: 8px;
+}
+p {
+  font-size: clamp(13px, 1.05vw, 15px);
+  line-height: 1.7;
+  color: var(--mid);
+  font-weight: 300;
+}
+strong { font-weight: 500; color: var(--ink); }
+ul { list-style: none; }
+ul li {
+  font-size: clamp(12.5px, 1vw, 14.5px);
+  line-height: 1.65;
+  color: var(--mid);
+  font-weight: 300;
+  padding: 5px 0 5px 20px;
+  position: relative;
+}
+ul li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 13px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sky);
+}
+
+/* DIVIDER */
+.rule {
+  width: 40px;
+  height: 2px;
+  background: var(--coral);
+  margin-bottom: 24px;
+}
+
+/* CALLOUT BOX */
+.callout {
+  background: var(--mist);
+  border-left: 3px solid var(--coral);
+  padding: 24px 28px;
+  border-radius: 0 6px 6px 0;
+  margin: 20px 0;
+}
+.callout p {
+  font-family: 'Lora', serif;
+  font-size: clamp(14px, 1.2vw, 17px);
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+/* CARDS */
+.card {
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.07);
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.card-ice {
+  background: var(--ice);
+  border-radius: 8px;
+  padding: 24px;
+}
+.card-coral {
+  background: var(--coral);
+  border-radius: 8px;
+  padding: 24px;
+}
+.card-coral p, .card-coral h3, .card-coral strong { color: var(--white); }
+.card-coral ul li { color: rgba(255,255,255,0.85); }
+.card-coral ul li::before { background: rgba(255,255,255,0.5); }
+
+/* PILL */
+.pill {
+  display: inline-block;
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.09);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 12px;
+  color: var(--mid);
+  font-weight: 400;
+}
+.pill.hot {
+  background: var(--coral);
+  border-color: var(--coral);
+  color: var(--white);
+  font-weight: 500;
+}
+.pill.sky {
+  background: var(--ice);
+  border-color: var(--sky);
+  color: #1a7a9e;
+  font-weight: 400;
+}
+
+/* SWOT */
+.swot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  flex: 1;
+}
+.swot-cell { padding: 28px 32px; }
+.swot-cell.s { background: #fff5f4; }
+.swot-cell.w { background: var(--offwhite); }
+.swot-cell.o { background: var(--mist); }
+.swot-cell.t { background: #f5f5f5; }
+.swot-lbl {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.swot-cell.s .swot-lbl { color: var(--coral); }
+.swot-cell.w .swot-lbl { color: var(--light); }
+.swot-cell.o .swot-lbl { color: var(--sky); }
+.swot-cell.t .swot-lbl { color: var(--mid); }
+
+/* VOICE CARDS */
+.voice-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; }
+.vcard { border-radius:8px; padding:24px; }
+.vcard.light { background:var(--white); border:1px solid rgba(0,0,0,0.07); }
+.vcard.ice { background:var(--ice); }
+.vcard .vtitle {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:20px;
+  letter-spacing:0.03em;
+  color:var(--black);
+  margin-bottom:8px;
+}
+.vcard .vex {
+  margin-top:12px;
+  padding-top:12px;
+  border-top:1px solid rgba(0,0,0,0.07);
+  font-size:11.5px;
+  color:var(--light);
+  font-style:italic;
+  line-height:1.5;
+}
+
+/* REEL CARDS */
+.reel-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px; }
+.reel-card {
+  background:var(--white);
+  border:1px solid rgba(0,0,0,0.07);
+  border-radius:8px;
+  padding:20px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.04);
+}
+.reel-tag {
+  display:inline-block;
+  font-size:9.5px;
+  font-weight:600;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  padding:3px 10px;
+  border-radius:100px;
+  margin-bottom:10px;
+}
+.reel-tag.series { background:var(--coral); color:var(--white); }
+.reel-tag.trend { background:var(--ice); color:#1a7a9e; }
+.reel-title { font-weight:600; font-size:13px; color:var(--ink); margin-bottom:6px; }
+.reel-desc { font-size:12px; color:var(--mid); line-height:1.55; font-weight:300; }
+
+/* ROADMAP */
+.phases { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin:28px 0 20px; }
+.phase { position:relative; }
+.phase-n {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:56px;
+  line-height:1;
+  color:var(--ice);
+  margin-bottom:-8px;
+}
+.phase-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:18px;
+  letter-spacing:0.03em;
+  color:var(--coral);
+  margin-bottom:8px;
+}
+.quote-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px; }
+.qpill {
+  background:var(--white);
+  border:1px solid rgba(0,0,0,0.07);
+  border-radius:6px;
+  padding:12px 16px;
+  font-size:11.5px;
+  color:var(--mid);
+  font-style:italic;
+  line-height:1.4;
+}
+
+/* ── BACKGROUND VARIANTS ── */
+.bg-white { background:var(--white); }
+.bg-off   { background:var(--offwhite); }
+.bg-ice   { background:var(--ice); }
+.bg-coral { background:var(--coral); }
+.bg-black { background:var(--black); }
+
+.bg-coral .eyebrow { color:rgba(255,255,255,0.7); }
+.bg-coral h1, .bg-coral h2 { color:var(--white); }
+.bg-coral p { color:rgba(255,255,255,0.8); }
+.bg-black .eyebrow { color:var(--sky); }
+.bg-black h1, .bg-black h2, .bg-black h3 { color:var(--white); }
+.bg-black p, .bg-black li { color:rgba(255,255,255,0.6); }
+.bg-black strong { color:var(--white); }
+.bg-black .rule { background:var(--sky); }
+
+/* ── NAV ── */
+#nav {
+  position:fixed;
+  bottom:28px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:16px;
+  z-index:100;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(16px);
+  border:1px solid rgba(0,0,0,0.08);
+  border-radius:100px;
+  padding:9px 22px;
+  box-shadow:0 4px 24px rgba(0,0,0,0.09);
+}
+#nav button {
+  background:none;
+  border:none;
+  font-size:16px;
+  cursor:pointer;
+  color:var(--mid);
+  padding:3px 6px;
+  transition:color 0.2s;
+}
+#nav button:hover { color:var(--coral); }
+.dot-row { display:flex; gap:5px; align-items:center; }
+.dot {
+  width:5px; height:5px;
+  border-radius:50%;
+  background:rgba(0,0,0,0.15);
+  cursor:pointer;
+  transition:all 0.3s;
+}
+.dot.active { background:var(--coral); width:16px; border-radius:3px; }
+#ctr {
+  font-size:10.5px;
+  letter-spacing:0.12em;
+  color:var(--light);
+  min-width:48px;
+  text-align:center;
+}
+
+/* TITLE SLIDE SPECIFIC */
+#s0 { background:var(--white); }
+.title-col { max-width:560px; }
+.colbar {
+  position:absolute;
+  right:0; top:0; bottom:0;
+  width:260px;
+  background:var(--ice);
+  z-index:0;
+}
+.colbar-inner {
+  position:absolute;
+  right:0; top:0; bottom:0;
+  width:8px;
+  background:var(--coral);
+}
+.tag-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:28px; }
+.meta { font-size:11px; letter-spacing:0.08em; color:var(--light); margin-top:6px; }
+
+/* CLOSING */
+.closing-badge {
+  display:inline-block;
+  background:var(--coral);
+  color:var(--white);
+  font-family:'Bebas Neue',sans-serif;
+  font-size:14px;
+  letter-spacing:0.12em;
+  padding:8px 20px;
+  border-radius:4px;
+  margin-top:36px;
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ── 0: TITLE ── -->
+<div class="slide active bg-white" id="s0">
+  <div class="slide-inner" style="justify-content:center;">
+    <div class="colbar"><div class="colbar-inner"></div></div>
+    <div class="title-col" style="position:relative;z-index:2;">
+      <div class="eyebrow">Social Media Strategy</div>
+      <div class="rule"></div>
+      <h1>PINK'S<br><span style="color:var(--coral);">WINDOW</span><br>SERVICES</h1>
+      <div class="meta">Prepared by Precise Creative</div>
+      <div class="tag-row">
+        <span class="pill hot">Strategy</span>
+        <span class="pill sky">Facebook · Instagram</span>
+        <span class="pill">2025 – 2026</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 1: PURPOSE & GOALS ── -->
+<div class="slide bg-off" id="s1">
+  <div class="scrollable">
+    <div class="eyebrow">01 — Purpose &amp; Goals</div>
+    <div class="rule"></div>
+    <h2>Why Your Social<br>Presence Matters</h2>
+    <div class="callout">
+      <p>Pink's has something most home service brands spend years trying to manufacture — a real identity. Our job is to make sure your local market feels that before they ever pick up the phone.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 40px;margin-top:8px;">
+      <div class="card" style="margin-top:12px;">
+        <strong style="font-size:13px;">Build Trust Before the First Call</strong>
+        <p style="margin-top:6px;font-size:12.5px;">By the time someone reaches out, they should already know who you are and why you are different from every company that has shown up late and underdelivered.</p>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <strong style="font-size:13px;">Make Pink's Unmissable Locally</strong>
+        <p style="margin-top:6px;font-size:12.5px;">The uniforms, the vans, the distinctive brand identity — nobody else in home services looks like you. Your social presence should make that impossible to overlook.</p>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <strong style="font-size:13px;">Build a Community Worth Joining</strong>
+        <p style="margin-top:6px;font-size:12.5px;">People should follow Pink's because they love the brand — so when they need you, there is no question about who to call.</p>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <strong style="font-size:13px;">Speak to the Discerning Homeowner</strong>
+        <p style="margin-top:6px;font-size:12.5px;">Your ideal client already invests in their property. Landscaper on schedule. HVAC twice a year. Pink's belongs in that same tier — and the content should make that obvious.</p>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <strong style="font-size:13px;">Amplify Your Momentum</strong>
+        <p style="margin-top:6px;font-size:12.5px;">In a short time, you have built a real and loyal client base. The right social strategy turns those satisfied clients into advocates who bring the next great client to your door.</p>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <strong style="font-size:13px;">Own the Space Competitors Leave Open</strong>
+        <p style="margin-top:6px;font-size:12.5px;">In a fragmented market where most providers compete on price alone, Pink's wins on standard, professionalism, and brand identity. Social is where that gap becomes undeniable.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 2: CORE POSITIONING ── -->
+<div class="slide bg-white" id="s2">
+  <div class="slide-inner">
+    <div class="eyebrow">02 — Core Positioning</div>
+    <div class="rule"></div>
+    <div class="split" style="align-items:center;">
+      <div>
+        <h2>The Brand<br>Position</h2>
+        <div class="callout" style="margin-top:24px;">
+          <p>Position Pink's Window Services as the local face of a nationally recognized brand — one that delivers world-class service at a fair price, shows up when they say they will, and treats every home like it matters. Because it does.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card-ice" style="margin-bottom:16px;">
+          <p style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--sky);font-weight:600;margin-bottom:14px;">Brand Values</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <span class="pill">Character-First</span>
+            <span class="pill">Reliable</span>
+            <span class="pill">Detail-Oriented</span>
+            <span class="pill">Trustworthy</span>
+            <span class="pill">Elevated</span>
+            <span class="pill">Results-Driven</span>
+          </div>
+        </div>
+        <div class="card">
+          <p style="font-size:12.5px;"><strong>Your ideal client</strong> values convenience, takes pride in their property, and regularly invests in home maintenance services. They are looking for a long-term partner — not a one-time job. That is exactly the client Pink's was built for, and exactly who we speak to in every piece of content we create.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 3: FACEBOOK ── -->
+<div class="slide bg-off" id="s3">
+  <div class="slide-inner">
+    <div class="eyebrow">03 — Platform Strategy</div>
+    <div class="rule"></div>
+    <div class="split">
+      <div>
+        <h2 style="color:var(--black);">Facebook</h2>
+        <p style="font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--coral);font-weight:600;margin:10px 0 20px;">40% of Effort &nbsp;·&nbsp; 3× Weekly</p>
+        <p style="margin-bottom:18px;"><strong>Primary Role:</strong> Local lead generation, service education, and community trust-building.</p>
+        <p style="margin-bottom:18px;"><strong>Target:</strong> Homeowners 35 to 55+, residential property owners, real estate agents, contractors, property managers, and HOA communities.</p>
+        <div class="card-ice">
+          <p style="font-size:12px;color:#1a6e8a;line-height:1.65;"><strong style="color:#1a6e8a;">The role Facebook plays:</strong> Facebook is where people decide. It is where someone who discovered Pink's on Instagram comes to read the reviews, confirm the services, and request a quote. Content here builds confidence and turns curiosity into action.</p>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--light);margin-bottom:16px;font-weight:600;">Content Focus</p>
+        <ul>
+          <li><strong>Before and after posts</strong> anchored in local neighborhoods</li>
+          <li><strong>Customer reviews</strong> turned into branded, shareable graphics</li>
+          <li><strong>Educational posts</strong> answering the questions your customers are already searching for</li>
+          <li><strong>Seasonal content</strong> that speaks to homeowner pride, not discounting — "Your home went through a winter. Let's get it back."</li>
+          <li><strong>Service spotlights</strong> written in the honest, no-pressure Pink's voice</li>
+          <li><strong>Boosted posts</strong> and local targeted ads reaching homeowners in your service zip codes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 4: INSTAGRAM ── -->
+<div class="slide bg-white" id="s4">
+  <div class="scrollable">
+    <div class="eyebrow">04 — Platform Strategy</div>
+    <div class="rule"></div>
+    <div class="split" style="align-items:start;">
+      <div>
+        <h2>Instagram</h2>
+        <p style="font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--coral);font-weight:600;margin:10px 0 20px;">60% of Effort &nbsp;·&nbsp; 3–4× Weekly</p>
+        <p style="margin-bottom:14px;"><strong>Primary Role:</strong> Brand community, lifestyle identity, cultural authority, and organic discovery.</p>
+        <div class="callout">
+          <p>Think of it the way a clothing brand shoots a lookbook. The crew in the driveway of a beautiful home. The van parked at golden hour. We are not selling a service — we are selling membership in a standard of living.</p>
+        </div>
+        <div class="card-ice" style="margin-top:16px;">
+          <p style="font-size:12px;color:#1a6e8a;"><strong style="color:#1a6e8a;">Visual Standard:</strong> One edit style, locked in, never broken. No chaos, no improvised shots, no beat-up equipment. The feed should look like a portfolio — crystal clean, visible perfection, every time.</p>
+        </div>
+      </div>
+      <div>
+        <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--light);margin-bottom:16px;font-weight:600;">Content Pillars</p>
+        <ul>
+          <li><strong>The Aspirational Truck.</strong> The van is a hero. Clean, placed with intention, meaningful in every frame it appears.</li>
+          <li><strong>The Aesthetic.</strong> Pressed uniforms, branded gear, job sites that look considered. People should recognize the brand before they see the logo.</li>
+          <li><strong>The Transformation.</strong> Before and after reveals that earn the stop-scroll. A full story, not just two photos.</li>
+          <li><strong>Behind the Brand.</strong> Crew spotlights, gear flat-lays, morning prep. Premium and human — builds the trust homeowners need before inviting a team onto their property.</li>
+          <li><strong>The Customer's Voice.</strong> Short video testimonials at the property, branded truck visible in the background. Real homeowners, real words.</li>
+          <li><strong>The Brand World.</strong> Merch, lifestyle moments, the iconic identity in unexpected places. A brand worth believing in.</li>
+          <li><strong>Community and Connection.</strong> Polls, Q&amp;As, Story engagement. The brand talks with people, not at them.</li>
+        </ul>
+        <p style="font-size:11px;margin-top:16px;color:var(--light);"><strong style="color:var(--mid);">Caption tone:</strong> Confident, clean, brief. Not salesy. Less "Call us today!" and more "This is what we do."</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 5: STRATEGIC TACTICS ── -->
+<div class="slide bg-off" id="s5">
+  <div class="slide-inner">
+    <div class="eyebrow">05 — Strategic Tactics</div>
+    <div class="rule"></div>
+    <h2>How We<br>Get There</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px;">
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:8px;">Lead with Brand</h3>
+        <p style="font-size:12px;">How you show up matters more than what you are selling. Every post reflects that. Brand comes first — business follows.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:8px;">Shoot Like a Lookbook</h3>
+        <p style="font-size:12px;">Composition. Lighting. Van placement. Content that makes someone stop and ask "who is that?" before they think "I need that."</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:8px;">Use National Press Locally</h3>
+        <p style="font-size:12px;">My First Million. UpFlip. Codie Sanchez. Netflix. We use that credibility to establish your presence before you have posted a single before and after.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:8px;">Let Customers Talk</h3>
+        <p style="font-size:12px;">Short testimonials at the property, branded truck in the background. Content that converts because it is not trying to.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:8px;">Pride Over Price</h3>
+        <p style="font-size:12px;">"Your home went through a winter. Let's get it back." Your client does not need a coupon. They need to feel understood.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;margin-bottom:8px;">Engage Genuinely</h3>
+        <p style="font-size:12px;">Every comment, DM, and review gets a reply that sounds like Pink's — direct, warm, and real. The interaction is part of the experience.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 6: SWOT ── -->
+<div class="slide bg-white" id="s6" style="flex-direction:column;">
+  <div style="padding:40px 80px 16px;position:relative;z-index:2;">
+    <div class="eyebrow">06 — Social SWOT Analysis</div>
+    <div class="rule" style="margin-bottom:0;"></div>
+  </div>
+  <div class="swot-grid" style="flex:1;">
+    <div class="swot-cell s">
+      <div class="swot-lbl">Strengths</div>
+      <ul>
+        <li>National press: My First Million, UpFlip, Codie Sanchez, Netflix</li>
+        <li>Visually distinctive brand identity unlike anything in this space</li>
+        <li>"Flip the Script" mission gives content genuine emotional stakes</li>
+        <li>27K+ national Instagram following provides instant social proof</li>
+        <li>Merch store extends brand connection beyond the service</li>
+        <li>Growing, loyal client base demonstrating real repeat business</li>
+      </ul>
+    </div>
+    <div class="swot-cell w">
+      <div class="swot-lbl">Weaknesses</div>
+      <ul>
+        <li>Local social presence is newly established — awareness must be built deliberately</li>
+        <li>Consistent field content capture is required from day one</li>
+        <li>The visual standard the brand demands requires ongoing discipline</li>
+        <li>As a lean, growing team, content capture must become part of the workflow</li>
+      </ul>
+    </div>
+    <div class="swot-cell o">
+      <div class="swot-lbl">Opportunities</div>
+      <ul>
+        <li>The "aspirational service truck" angle is entirely untapped in this industry</li>
+        <li>Most local competitors have no brand identity — the gap is wide open</li>
+        <li>Short-form video is underused in exterior cleaning — early movers win</li>
+        <li>Real estate partnerships generate high-value, shareable content</li>
+        <li>The discerning homeowner (35 to 55+) is an underserved audience in this space</li>
+      </ul>
+    </div>
+    <div class="swot-cell t">
+      <div class="swot-lbl">Threats</div>
+      <ul>
+        <li>Inconsistent posting limits organic reach — the algorithm rewards showing up</li>
+        <li>Competitors will imitate the aesthetic once your presence gains traction</li>
+        <li>Without field content capture, the strategy loses its most valuable asset</li>
+        <li>Off-season requires a proactive strategy to stay top-of-mind</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── 7: SOCIAL VOICE ── -->
+<div class="slide bg-off" id="s7">
+  <div class="scrollable">
+    <div class="eyebrow">07 — Social Voice</div>
+    <div class="rule"></div>
+    <h2>How Pink's<br>Sounds Online</h2>
+    <div class="voice-grid">
+      <div class="vcard light">
+        <div class="vtitle">Flip the Script</div>
+        <p style="font-size:12.5px;">Proud. Direct. A little bold. Every post should feel like proof that things can be done differently — and that Pink's is the evidence.</p>
+        <div class="vex">"We started this company because we were tired of hiring people who didn't show up. That's still why we do what we do — and why we'll always give you a start time, not a window."</div>
+      </div>
+      <div class="vcard ice">
+        <div class="vtitle">This Is What We Do</div>
+        <p style="font-size:12.5px;">Captions are confident, clean, and brief. The work speaks. Less "Book today!" and more "This is what we do." Trust is built in restraint.</p>
+        <div class="vex">"Arrived at 8. Done by 11. Left it better than we found it." A photo that does not need more than that.</div>
+      </div>
+      <div class="vcard ice">
+        <div class="vtitle">You've Got a Standard. So Do We.</div>
+        <p style="font-size:12.5px;">Your client already has a landscaper on schedule and HVAC service twice a year. Pink's belongs in that same tier — and the content should make that clear.</p>
+        <div class="vex">"You've got the landscaper, the pest control, the HVAC on a schedule. Your windows, house, and driveway should be no different."</div>
+      </div>
+      <div class="vcard light">
+        <div class="vtitle">Leave It Better Than You Found It</div>
+        <p style="font-size:12.5px;">Covered shoes. Wiped sills. Clean job site. These details are the content — and the proof that Pink's operates at a standard most companies do not bother with.</p>
+        <div class="vex">"Covering our shoes at the door isn't a rule. It's just respect. The little things are actually the whole thing."</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 8: MOOD BOARD ── -->
+<div class="slide bg-white" id="s8">
+  <div class="slide-inner">
+    <div class="eyebrow">08 — Visual Direction</div>
+    <div class="rule"></div>
+    <div class="split" style="align-items:start;">
+      <div>
+        <h2>The Look<br>&amp; Feel</h2>
+        <p style="margin-top:20px;margin-bottom:24px;">Shoot it the way a clothing brand shoots a lookbook. Every frame tells the same story: <strong>these people are vetted, professional, and trustworthy — and you want them at your home.</strong></p>
+        <div class="card" style="margin-bottom:14px;">
+          <strong style="font-size:13px;">The Van Is a Hero</strong>
+          <p style="font-size:12px;margin-top:6px;">Clean, branded, and placed with intention in every shot it appears in. A spotless service truck is one of the most powerful trust signals Pink's has.</p>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <strong style="font-size:13px;">Filter Consistency</strong>
+          <p style="font-size:12px;margin-top:6px;">One edit style, locked in, never broken. The feed should look like a portfolio — crystal clean and visually cohesive from every angle.</p>
+        </div>
+        <div class="card">
+          <strong style="font-size:13px;">No Compromises</strong>
+          <p style="font-size:12px;margin-top:6px;">No chaos, no improvised framing, no anything that contradicts the premium standard you are selling. Every image earns its place in the feed.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card-ice" style="margin-bottom:14px;">
+          <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--sky);font-weight:600;margin-bottom:14px;">Color Palette</p>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
+            <div style="width:36px;height:36px;border-radius:50%;background:#E8A0A0;flex-shrink:0;"></div>
+            <div style="width:36px;height:36px;border-radius:50%;background:#1C1C1C;flex-shrink:0;"></div>
+            <div style="width:36px;height:36px;border-radius:50%;background:#FAFAF8;border:1px solid #ddd;flex-shrink:0;"></div>
+            <div style="width:36px;height:36px;border-radius:50%;background:#F2EDE7;flex-shrink:0;"></div>
+          </div>
+          <p style="font-size:11.5px;color:#1a6e8a;">Pink's signature blush · Deep charcoal · Clean white · Warm neutral</p>
+        </div>
+        <div class="card" style="margin-bottom:14px;">
+          <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--light);font-weight:600;margin-bottom:10px;">Content Hierarchy</p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--coral);min-width:24px;">01</span>
+              <p style="font-size:12px;">Crew in uniform — visual proof of the professional standard</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--coral);min-width:24px;">02</span>
+              <p style="font-size:12px;">Clean results — sparkling glass, spotless gutters, transformed properties</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--coral);min-width:24px;">03</span>
+              <p style="font-size:12px;">Branded van on location — recognition built one neighborhood at a time</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--coral);min-width:24px;">04</span>
+              <p style="font-size:12px;">Real faces — people trust people, and Pink's is built on character</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 9: POST TYPES ── -->
+<div class="slide bg-off" id="s9">
+  <div class="scrollable">
+    <div class="eyebrow">09 — Post Types</div>
+    <div class="rule"></div>
+    <h2>Content Categories</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;">
+      <span class="pill hot">Before &amp; Afters</span>
+      <span class="pill hot">The Aspirational Truck Shot</span>
+      <span class="pill hot">Team Spotlights</span>
+      <span class="pill hot">Customer Video Testimonials</span>
+      <span class="pill hot">Reels &amp; Short-Form Video</span>
+      <span class="pill sky">Local Area Spotlights</span>
+      <span class="pill sky">Behind the Brand</span>
+      <span class="pill sky">The Pink's Promise Graphics</span>
+      <span class="pill sky">Seasonal Messaging</span>
+      <span class="pill sky">Big Job Features</span>
+      <span class="pill">Educational Content</span>
+      <span class="pill">Key Messaging Posts</span>
+      <span class="pill">Referral Partner Spotlights</span>
+      <span class="pill">Brand Story Content</span>
+      <span class="pill">FAQs &amp; What to Expect</span>
+      <span class="pill">Checklists &amp; Seasonal Tips</span>
+      <span class="pill">Holiday &amp; Seasonal Content</span>
+      <span class="pill">Merch &amp; Lifestyle</span>
+    </div>
+    <div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="card">
+        <strong style="font-size:13px;">Team Spotlights</strong>
+        <p style="font-size:12px;margin-top:6px;">Brief, personality-forward features on the people behind the brand. Name, role, one thing they love about the job. Humanizes the crew for the homeowner who is inviting them onto their property and turns a small team into a recognizable, trustworthy presence.</p>
+      </div>
+      <div class="card-ice">
+        <strong style="font-size:13px;color:var(--ink);">Caption Standard</strong>
+        <p style="font-size:12px;margin-top:6px;color:#1a6e8a;">Confident, clean, brief. Not salesy. Less "Call us today for a free quote!" and more "This is what we do." Every caption should sound like Pink's, not like an ad.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 10: REEL IDEAS ── -->
+<div class="slide bg-white" id="s10">
+  <div class="scrollable">
+    <div class="eyebrow">10 — Reel Ideas</div>
+    <div class="rule"></div>
+    <h2>Content That<br>Stops the Scroll</h2>
+    <p style="margin-top:12px;margin-bottom:4px;max-width:580px;">Where Pink's personality gets to come through fully. The best-performing Reels are either deeply satisfying to watch or genuinely witty. Pink's can own both.</p>
+    <div class="reel-grid">
+      <div class="reel-card">
+        <span class="reel-tag series">Series</span>
+        <div class="reel-title">"Things We'd Never Say"</div>
+        <div class="reel-desc">Crew says something absurd with a straight face while doing immaculate work — "Looks fine to me," "That's probably just texture," "We'll get to it next time." The contrast is the joke. The craft is the point. Builds on their own window-by-window format.</div>
+      </div>
+      <div class="reel-card">
+        <span class="reel-tag series">Series</span>
+        <div class="reel-title">"POV: The Company Actually Showed Up"</div>
+        <div class="reel-desc">Opens on a clock at the exact agreed start time. Crew arrives, van spotless, uniforms pressed, ready to work. No voiceover needed — the visual is the whole story. Tagline: "We said 8. It's 8."</div>
+      </div>
+      <div class="reel-card">
+        <span class="reel-tag series">Series</span>
+        <div class="reel-title">"Rate the Before"</div>
+        <div class="reel-desc">Tech pulls up to a job, films the before, and rates it with deadpan confidence — "Strong 9. Maybe a 9.5." Cut to the sparkling after. The humor sets up the reveal perfectly and drives comments.</div>
+      </div>
+      <div class="reel-card">
+        <span class="reel-tag series">Series</span>
+        <div class="reel-title">"Before We Leave, We Check..."</div>
+        <div class="reel-desc">Tech walks through the final walkthrough — sills wiped, shoes back on at the door, equipment cleared. Not a tutorial. A flex. This is the standard. Every time. Builds the Pink's Promise visually.</div>
+      </div>
+      <div class="reel-card">
+        <span class="reel-tag trend">Trend</span>
+        <div class="reel-title">Satisfying ASMR Clean</div>
+        <div class="reel-desc">No voiceover, no music — just the squeegee, the water, the final wipe. This format consistently explodes on Reels and TikTok. Pink's has everything needed to own this category in their local market.</div>
+      </div>
+      <div class="reel-card">
+        <span class="reel-tag trend">Trend</span>
+        <div class="reel-title">"What I Thought the Job Was vs. Reality"</div>
+        <div class="reel-desc">Split screen. Left: a person wiping a window with a paper towel. Right: Pink's crew, full equipment, precision technique, branded van in the driveway. No caption needed.</div>
+      </div>
+      <div class="reel-card">
+        <span class="reel-tag series">Series</span>
+        <div class="reel-title">"The Van Diaries"</div>
+        <div class="reel-desc">Cinematic morning shots of the van pulling up to a beautiful property. Trending audio underneath. No copy. Just the brand showing up exactly the way it should — aspirational, shareable, and completely on-brand.</div>
+      </div>
+      <div class="reel-card">
+        <span class="reel-tag trend">Trend</span>
+        <div class="reel-title">"Things Only Window Cleaners Understand"</div>
+        <div class="reel-desc">The look a client gives you when they see the after. The specific anxiety of a very tall window. The way the van looks after a full day. Relatable, shareable, and personality-forward — the crew becomes the brand.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 11: CLIENT CONTENT ── -->
+<div class="slide bg-off" id="s11">
+  <div class="slide-inner">
+    <div class="eyebrow">11 — Client-Provided Content</div>
+    <div class="rule"></div>
+    <div class="split" style="align-items:center;">
+      <div>
+        <h2>What We<br>Need From<br>Your Team</h2>
+        <div class="callout" style="margin-top:24px;">
+          <p>The more real content your team captures in the field, the more your page feels like your Pink's. That local authenticity is the most powerful asset you have — and no agency can manufacture it.</p>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Job site photos and video</strong> — before, during, and after. The van in the shot whenever possible.</li>
+        <li><strong>The crew on the job</strong> — candid moments in uniform. Pride in the work, visible in the frame.</li>
+        <li><strong>Owner or team on camera</strong> — short, casual, confident. No script needed. Just talk like Pink's.</li>
+        <li><strong>Customer video testimonials</strong> — at the property, branded truck in the background. Real words from real homeowners. Some of the highest-performing content we will create together.</li>
+        <li><strong>Google and Facebook reviews</strong> — share them and we turn them into posts worth stopping for.</li>
+        <li><strong>Jobs worth talking about</strong> — dramatic results, challenging access, a customer reaction worth capturing.</li>
+        <li><strong>Seasonal moments</strong> — first holiday lighting install, the most satisfying power wash of the month, the gutter job that should have happened months ago.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── 12: ENGAGEMENT ── -->
+<div class="slide bg-white" id="s12">
+  <div class="scrollable">
+    <div class="eyebrow">12 — Engagement Strategies</div>
+    <div class="rule"></div>
+    <div class="split" style="align-items:start;">
+      <div>
+        <h2>Staying<br>Present</h2>
+        <p style="margin-top:18px;margin-bottom:22px;">Engagement is not a follow-up task — it is part of the strategy. How Pink's responds and shows up in local spaces directly shapes what the algorithm surfaces and how the community feels about the brand.</p>
+        <div class="card-ice">
+          <p style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--sky);font-weight:600;margin-bottom:12px;">Discovery Hashtag Layers</p>
+          <p style="font-size:12px;color:#1a6e8a;line-height:1.8;"><strong style="color:#1a6e8a;">Brand:</strong> #PinksWindows #CleanItLikeYouMeanIt<br><strong style="color:#1a6e8a;">Service:</strong> #WindowCleaning #PowerWashing #GutterCleaning #HouseWashing #SoftWash #HolidayLighting<br><strong style="color:#1a6e8a;">Local:</strong> #[YourCity] #[YourState]Homes #LocalBusiness</p>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Respond to everything.</strong> Every comment, DM, and review gets a reply that sounds like Pink's. Direct, warm, and real. The interaction is part of the experience.</li>
+        <li><strong>Monthly analytics reviews.</strong> We track what is actually driving quote requests and adjust based on real data, not assumptions.</li>
+        <li><strong>Active local presence.</strong> Consistent engagement with neighborhood groups, real estate pages, HOA accounts, and adjacent businesses. Visibility there builds the referral pipeline.</li>
+        <li><strong>Encourage organic tagging.</strong> Happy customers know to tag Pink's when they share their results. We build that ask into the experience.</li>
+        <li><strong>Engagement-driven content.</strong> "Rate this before and after," "Which service does your home need most this spring?" Posts designed to generate conversation and signal reach to the algorithm.</li>
+        <li><strong>Boosted posts with intention.</strong> Seasonal peaks and high-performing content targeted to homeowners in your service area who have not found you yet.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── 13: ROADMAP ── -->
+<div class="slide bg-off" id="s13">
+  <div class="slide-inner">
+    <div class="eyebrow">13 — Roadmap to Success</div>
+    <div class="rule"></div>
+    <h2>Where We're<br>Taking You</h2>
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-n">01</div>
+        <div class="phase-title">Active, On-Brand Pages</div>
+        <p style="font-size:12.5px;">Fully built-out profiles that immediately communicate who Pink's is in your market. Every new visitor understands the brand, the services, and the standard — before they scroll past the first post.</p>
+      </div>
+      <div class="phase">
+        <div class="phase-n">02</div>
+        <div class="phase-title">A Growing, Engaged Audience</div>
+        <p style="font-size:12.5px;">Consistent local follower growth. Posts generating saves, shares, and comments. DMs coming in from people who found you organically and were already convinced before they messaged.</p>
+      </div>
+      <div class="phase">
+        <div class="phase-n">03</div>
+        <div class="phase-title">Inbound Leads, Already Sold</div>
+        <p style="font-size:12.5px;">Customers who reference a specific post. Realtors who tag Pink's without being asked. A presence so consistent and credible that you are the first call — not another search result.</p>
+      </div>
+    </div>
+    <div class="quote-row">
+      <div class="qpill">"I've been following you for a while. I knew I'd call eventually."</div>
+      <div class="qpill">"My realtor sent me your page before I even asked."</div>
+      <div class="qpill">"I shared your post because I wanted my neighbors to know."</div>
+      <div class="qpill">"I want that van in my driveway."</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 14: CLOSING ── -->
+<div class="slide bg-white" id="s14">
+  <div class="slide-inner" style="justify-content:center;">
+    <div class="colbar"><div class="colbar-inner"></div></div>
+    <div style="max-width:600px;position:relative;z-index:2;">
+      <div class="eyebrow">Precise Creative</div>
+      <div class="rule"></div>
+      <h2>Let's Build<br>Something<br>Worth Following.</h2>
+      <p style="margin-top:22px;font-size:15px;line-height:1.8;">Pink's has already done something most brands in this space never pull off — you built an identity people actually connect with. The foundation is there. The story is there. The aesthetic is there.</p>
+      <p style="margin-top:14px;font-size:15px;line-height:1.8;">What your local market needs is a social strategy that makes all of that feel personal, present, and genuinely yours. We learn your brand, your market, and your community — and we build a presence that earns trust before it asks for anything.</p>
+      <p style="margin-top:14px;font-size:15px;line-height:1.8;">Every post we create honors the Pink's brand standards while bringing the local authenticity no national account can replicate. We work within your brand, and we take care of it.</p>
+      <div class="closing-badge">PRECISE CREATIVE</div>
+      <p style="margin-top:14px;font-size:11px;color:var(--light);letter-spacing:0.08em;">Confidential · Pink's Window Services</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- NAV -->
+<div id="nav">
+  <button id="prev">&#8592;</button>
+  <div class="dot-row" id="dots"></div>
+  <div id="ctr">1 / 15</div>
+  <button id="next">&#8594;</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  const ctrEl  = document.getElementById('ctr');
+  let cur = 0;
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => go(i));
+    dotsEl.appendChild(d);
+  });
+
+  function go(n) {
+    slides[cur].classList.remove('active');
+    dotsEl.children[cur].classList.remove('active');
+    cur = (n + slides.length) % slides.length;
+    slides[cur].classList.add('active');
+    dotsEl.children[cur].classList.add('active');
+    ctrEl.textContent = `${cur + 1} / ${slides.length}`;
+  }
+
+  document.getElementById('next').addEventListener('click', () => go(cur + 1));
+  document.getElementById('prev').addEventListener('click', () => go(cur - 1));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(cur + 1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(cur - 1);
+  });
+</script>
+</body>
+</html>
